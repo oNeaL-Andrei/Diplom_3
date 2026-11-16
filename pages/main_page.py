@@ -1,4 +1,3 @@
-from selenium.webdriver.common.action_chains import ActionChains  # Импортируем инструмент для перетаскивания элементов
 from selenium.webdriver.support import expected_conditions as EC  # Импортируем условия ожидания
 from pages.base_page import BasePage  # Импортируем базовый класс страницы
 from locators import MainPageLocators  # Импортируем локаторы главной страницы
@@ -28,48 +27,11 @@ class MainPage(BasePage):  # Класс главной страницы
         return self.wait.until(EC.invisibility_of_element_located(MainPageLocators.INGREDIENT_MODAL_TITLE))  # Проверяем, что окно закрылось
 
     def get_ingredient_counter(self):
-        ingredient = self.find_element(MainPageLocators.BURGER_INGREDIENT)  # Находим карточку ингредиента
-        counter = ingredient.find_element(*MainPageLocators.INGREDIENT_COUNTER)  # Ищем счётчик внутри карточки
+        counter = self.find_nested_element(MainPageLocators.BURGER_INGREDIENT, MainPageLocators.INGREDIENT_COUNTER)  # Ищем счётчик внутри карточки
         return counter.text  # Возвращаем значение счётчика
 
     def add_bun_to_order(self):
-        ingredient = self.find_element(MainPageLocators.BURGER_INGREDIENT)  # Находим карточку булочки
-        bun_top = self.find_element(MainPageLocators.BUN_TOP)  # Находим верхнюю зону конструктора
-
-        if self.driver.capabilities["browserName"] == "firefox":
-            self.driver.execute_script("""
-                const ingredient = arguments[0];
-                const target = arguments[1];
-                const dataTransfer = new DataTransfer();
-
-                ingredient.dispatchEvent(new DragEvent('dragstart', {
-                    bubbles: true,
-                    dataTransfer: dataTransfer
-                }));
-
-                target.dispatchEvent(new DragEvent('dragenter', {
-                    bubbles: true,
-                    dataTransfer: dataTransfer
-                }));
-
-                target.dispatchEvent(new DragEvent('dragover', {
-                    bubbles: true,
-                    dataTransfer: dataTransfer
-                }));
-
-                target.dispatchEvent(new DragEvent('drop', {
-                    bubbles: true,
-                    dataTransfer: dataTransfer
-                }));
-
-                ingredient.dispatchEvent(new DragEvent('dragend', {
-                    bubbles: true,
-                    dataTransfer: dataTransfer
-                }));
-            """, ingredient, bun_top)  # Перетаскиваем булочку через JavaScript в Firefox
-        else:
-            ActionChains(self.driver).drag_and_drop(ingredient, bun_top).perform()  # Перетаскиваем булочку в Chrome
+        self.drag_and_drop_element(MainPageLocators.BURGER_INGREDIENT, MainPageLocators.BUN_TOP)  # Перетаскиваем булочку в конструктор
 
     def click_order_button(self):
         self.click_element(MainPageLocators.ORDER_BUTTON)  # Нажимаем кнопку оформления заказа
-

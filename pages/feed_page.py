@@ -1,4 +1,3 @@
-from selenium.webdriver.support.ui import WebDriverWait  # Импортируем ожидание Selenium
 from pages.base_page import BasePage  # Импортируем базовый класс страницы
 from locators import FeedPageLocators  # Импортируем локаторы ленты заказов
 
@@ -24,8 +23,6 @@ class FeedPage(BasePage):  # Класс страницы ленты заказо
     def wait_for_order_in_progress(self, order_number):
         expected_order_number = str(order_number).strip().zfill(5)  # Подготавливаем номер заказа
 
-        wait = WebDriverWait(self.driver, 10, poll_frequency=0.1)
-
-        return wait.until(lambda driver: expected_order_number in [element.get_attribute("textContent").strip()for element in driver.find_elements(*FeedPageLocators.IN_PROGRESS_ORDER)])  # Ждём появления номера заказа в разделе «В работе»
+        return self.wait_for_text_in_elements(FeedPageLocators.IN_PROGRESS_ORDER, expected_order_number)  # Ждём появления номера заказа в разделе «В работе»
 
 
