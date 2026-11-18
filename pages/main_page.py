@@ -1,6 +1,9 @@
 from selenium.webdriver.support import expected_conditions as EC  # Импортируем условия ожидания
 from pages.base_page import BasePage  # Импортируем базовый класс страницы
+from pages.login_page import LoginPage  # Импортируем страницу входа
 from locators import MainPageLocators  # Импортируем локаторы главной страницы
+from data import TestData  # Импортируем тестовые данные
+from helpers.urls import BASE_URL  # Импортируем адрес сайта
 
 class MainPage(BasePage):  # Класс главной страницы
     def open(self, url):
@@ -35,3 +38,15 @@ class MainPage(BasePage):  # Класс главной страницы
 
     def click_order_button(self):
         self.click_element(MainPageLocators.ORDER_BUTTON)  # Нажимаем кнопку оформления заказа
+
+    def create_order(self, login_page):
+        self.open_page(BASE_URL + "login")  # Открываем страницу входа
+        login_page.login(TestData.EMAIL, TestData.PASSWORD)  # Авторизуемся на сайте
+        self.add_bun_to_order()  # Добавляем булочку в заказ
+        self.click_order_button()  # Оформляем заказ
+
+        order_number = self.get_order_number()  # Получаем номер заказа
+        self.close_ingredient_details()  # Закрываем окно с деталями ингредиента
+
+        return order_number  # Возвращаем номер заказа
+
